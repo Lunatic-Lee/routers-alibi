@@ -1,39 +1,45 @@
-"""Write the competition entry to /output/entry.txt.
+"""Write the competition entry line for The Router's Alibi.
 
-Entry: "I didn't drop the connection. I simply gave everyone a brief,
-unscheduled moment to reflect on their life choices."
+This script produces exactly one file, ``/output/entry.txt``, holding the
+fixed entry sentence with no trailing newline. After writing, it reads the
+file back and compares the bytes against the expected value, so a bad write
+fails loudly instead of shipping silently.
 """
 
 import os
 
-
 ENTRY = "I didn't drop the connection. I simply gave everyone a brief, unscheduled moment to reflect on their life choices."
+
+OUTPUT_PATH = "/output/entry.txt"
+EXPECTED_BYTES = 114
 
 
 def main():
-    # Guards.
-    assert ENTRY, "ENTRY must be non-empty"
-    assert ENTRY == ENTRY.strip(), "ENTRY must have no leading/trailing whitespace"
-    assert "\n" not in ENTRY and "\r" not in ENTRY, "ENTRY must contain no newline or carriage return"
-    assert len(ENTRY) <= 140, f"ENTRY must be at most 140 characters (actual: {len(ENTRY)})"
-    assert len(ENTRY.split()) <= 20, "ENTRY must be at most 20 words"
-    assert "  " not in ENTRY, "ENTRY must contain no double spaces"
-    assert len(ENTRY.encode("utf-8")) == 114, "ENTRY must encode to exactly 114 UTF-8 bytes"
+    """Write the entry, then verify it byte-for-byte."""
+    payload = ENTRY.encode("utf-8")
 
-    output_path = "/output/entry.txt"
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    # The entry must be a single line with no surrounding whitespace.
+    assert ENTRY, "entry string must not be empty"
+    assert ENTRY == ENTRY.strip(), "entry has leading or trailing whitespace"
+    assert "\n" not in ENTRY and "\r" not in ENTRY, "entry must be one line"
+    assert len(ENTRY) <= 140, "entry is over the 140-character limit"
+    assert len(payload) == EXPECTED_BYTES, (
+        f"entry is {len(payload)} UTF-8 bytes, expected exactly "
+        f"{EXPECTED_BYTES} bytes for the submitted sentence"
+    )
 
-    data = ENTRY.encode("utf-8")
-    with open(output_path, "wb") as f:
-        f.write(data)
-    os.chmod(output_path, 0o644)
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "wb") as handle:
+        handle.write(payload)
 
-    with open(output_path, "rb") as f:
-        read_back = f.read()
-    assert read_back == data, "read-back bytes do not match ENTRY"
-    assert read_back.decode("utf-8") == ENTRY, "read-back text does not match ENTRY"
+    # Read back and confirm what actually landed on disk matches exactly.
+    with open(OUTPUT_PATH, "rb") as handle:
+        written = handle.read()
+    assert written == payload, "file on disk does not match the entry bytes"
 
-    print(f"Wrote entry to {output_path} ({len(data)} bytes, verified byte-for-byte): {ENTRY}")
+    os.chmod(OUTPUT_PATH, 0o644)
+    print(f"OK: wrote {len(written)} bytes to {OUTPUT_PATH}")
+    print(written.decode("utf-8"))
 
 
 if __name__ == "__main__":
