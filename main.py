@@ -15,7 +15,7 @@ def main():
     assert ENTRY, "ENTRY must be non-empty"
     assert ENTRY == ENTRY.strip(), "ENTRY must have no leading/trailing whitespace"
     assert "\n" not in ENTRY and "\r" not in ENTRY, "ENTRY must contain no newline or carriage return"
-    assert len(ENTRY) <= 140, "ENTRY must be at most 140 characters"
+    assert len(ENTRY) <= 140, f"ENTRY must be at most 140 characters (actual: {len(ENTRY)})"
     assert len(ENTRY.split()) <= 20, "ENTRY must be at most 20 words"
     assert "  " not in ENTRY, "ENTRY must contain no double spaces"
     assert len(ENTRY.encode("utf-8")) == 114, "ENTRY must encode to exactly 114 UTF-8 bytes"
